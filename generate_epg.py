@@ -55,9 +55,13 @@ def parse_ts(value):
 
 
 def fmt(dt):
-    # XMLTV format in Europe/Rome offset (+0100 winter / +0200 summer)
-    # Keep UTC with +0000 to avoid DST mistakes; players convert.
-    return dt.strftime("%Y%m%d%H%M%S +0000")
+    # Match the provider guide format: Europe/Rome local time with offset
+    # (+0100 winter / +0200 summer). Some players build the catch-up
+    # (timeshift) request from the programme start string, so the local
+    # wall-clock time must match the server timezone.
+    from zoneinfo import ZoneInfo
+    local = dt.astimezone(ZoneInfo("Europe/Rome"))
+    return local.strftime("%Y%m%d%H%M%S %z")
 
 
 def main():
