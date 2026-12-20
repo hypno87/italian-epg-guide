@@ -21,6 +21,7 @@ USER = os.environ["XTREAM_USER"]
 PASS = os.environ["XTREAM_PASS"]
 OUT_DIR = os.environ.get("OUTPUT_DIR", ".")
 DAYS_AHEAD = int(os.environ.get("DAYS_AHEAD", "7"))
+DAYS_BACK = int(os.environ.get("DAYS_BACK", "5"))
 # Italian categories are those listed before the foreign block starts.
 FOREIGN_START = "1 Deutschland Locale"
 
@@ -82,7 +83,7 @@ def main():
     print(f"Italian streams: {len(italian)}, unique EPG ids: {len(reps)}", file=sys.stderr)
 
     now = datetime.now(timezone.utc)
-    window_start = now - timedelta(hours=6)
+    window_start = now - timedelta(days=DAYS_BACK)
     window_end = now + timedelta(days=DAYS_AHEAD)
 
     def fetch(item):
