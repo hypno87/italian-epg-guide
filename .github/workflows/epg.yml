@@ -1,0 +1,32 @@
+name: Update EPG guide
+
+on:
+  schedule:
+    - cron: "17 */12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generate guide
+        env:
+          XTREAM_BASE: ${{ secrets.XTREAM_BASE }}
+          XTREAM_USER: ${{ secrets.XTREAM_USER }}
+          XTREAM_PASS: ${{ secrets.XTREAM_PASS }}
+          OUTPUT_DIR: .
+        run: python3 generate_epg.py
+      - name: Commit updated guide
+        run: |
+          git config user.name "epg-bot"
+          git config user.email "epg-bot@users.noreply.github.com"
+          git add guide.xml guide.xml.gz
+          git diff --cached --quiet || git commit -m "Update EPG guide"
+          git push
