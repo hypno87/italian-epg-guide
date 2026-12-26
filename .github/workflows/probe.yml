@@ -1,0 +1,27 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          B: ${{ secrets.XTREAM_BASE }}
+          U: ${{ secrets.XTREAM_USER }}
+          P: ${{ secrets.XTREAM_PASS }}
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.parse
+          B,U,P=os.environ['B'].rstrip('/'),os.environ['U'],os.environ['P']
+          def api(action,**kw):
+              q=urllib.parse.urlencode({'username':U,'password':P,'action':action,**kw})
+              req=urllib.request.Request(f"{B}/player_api.php?{q}",headers={'User-Agent':'Mozilla/5.0'})
+              return json.load(urllib.request.urlopen(req,timeout=60))
+          series=api('get_series')
+          bob=[s for s in series if 'burger' in (s.get('name') or '').lower()]
+          print('FOUND',[(s['name'],s['series_id']) for s in bob])
+          for s in bob:
+              info=api('get_series_info',series_id=s['series_id'])
+              for k,eps in (info.get('episodes') or {}).items():
+                  for e in eps:
+                      print('EPIMG',k,e.get('episode_num'),(e.get('info') or {}).get('movie_image'))
+          PY
